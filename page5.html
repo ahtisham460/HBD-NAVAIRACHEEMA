@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>10 Reasons Why</title>
+    <style>
+        :root {
+            --bg: #fff5f8;
+            --card-bg: #ffffff;
+            --accent: #d63384;
+            --text: #444;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Allow natural scrolling but keep it smooth */
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        header {
+            width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+            background: white;
+            box-shadow: 0 4px 10px rgba(214, 51, 132, 0.05);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.2rem, 6vw, 1.8rem);
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+
+        .list-container {
+            width: 90%;
+            max-width: 500px;
+            padding-bottom: 120px; /* Space for the fixed button */
+        }
+
+        .reason-card {
+            background: var(--card-bg);
+            margin: 15px 0;
+            padding: 25px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            /* Animation states */
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            will-change: transform, opacity;
+        }
+
+        .reason-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            opacity: 0.3;
+            margin-right: 20px;
+            min-width: 35px;
+        }
+
+        .text {
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .btn-container {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, var(--bg) 70%, transparent);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .btn-next {
+            padding: 18px 45px;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(214, 51, 132, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn-next:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>10 Reasons I Love You</h1>
+    </header>
+
+    <div class="list-container" id="reasonList">
+        </div>
+
+    <div class="btn-container">
+        <a href="page6.html" class="btn-next">Keep Going →</a>
+    </div>
+
+    <script>
+        const reasons = [
+            "The way your eyes sparkle when you're happy.",
+            "How you make even the smallest moments feel special.",
+            "Your incredible strength and resilience.",
+            "The kindness you show to every person you meet.",
+            "Your laugh—it’s my favorite sound in the world.",
+            "How you always know how to make me smile.",
+            "Your ambition and the way you chase your dreams.",
+            "The way you handle challenges with such grace.",
+            "The comfort I feel just being in your presence.",
+            "Simply because you are exactly who you are."
+        ];
+
+        const container = document.getElementById('reasonList');
+
+        // Dynamically create the cards
+        reasons.forEach((reason, index) => {
+            const card = document.createElement('div');
+            card.className = 'reason-card';
+            card.innerHTML = `
+                <div class="number">${index + 1}</div>
+                <div class="text">${reason}</div>
+            `;
+            container.appendChild(card);
+        });
+
+        // intersection Observer to reveal cards as she scrolls
+        const observerOptions = {
+            threshold: 0.2
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reason-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Validation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #fff0f3;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h2 {
+            color: #ff4d6d;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        p {
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        input {
+            padding: 16px;
+            width: 100%;
+            border: 2px solid #ff4d6d;
+            border-radius: 15px;
+            font-size: 16px; /* Prevents iOS auto-zoom */
+            margin-bottom: 15px;
+            outline: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus {
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.2);
+            transform: scale(1.02);
+        }
+
+        button {
+            padding: 15px 0;
+            width: 100%;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #error {
+            color: #c9184a;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>When is your birthday?</h2>
+        <p>(Example: June 07)</p>
+        
+        <input type="text" id="dateInput" placeholder="Month Day" autocomplete="off">
+        <button onclick="checkDate()">Unlock Surprise</button>
+        <div id="error"></div>
+    </div>
+
+    <script>
+        function checkDate() {
+            const input = document.getElementById('dateInput').value.toLowerCase().trim();
+            const error = document.getElementById('error');
+            const targetDate = "june 07";
+            
+            if(input.includes(targetDate)) {
+                window.location.href = "page3.html";
+            } else {
+                error.innerText = "That's not it! Try again ❤️";
+                const inputField = document.getElementById('dateInput');
+                inputField.style.borderColor = "red";
+                // Quick vibration/shake feel
+                inputField.style.transform = "translateX(5px)";
+                setTimeout(() => {
+                    inputField.style.transform = "translateX(0)";
+                    inputField.style.borderColor = "#ff4d6d";
+                }, 100);
+            }
+        }
+
+        // Listen for Enter key on laptops
+        document.getElementById('dateInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkDate();
+            }
+        });
+    </script>
+</body>
+</html>

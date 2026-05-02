@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Surprise for You</title>
+    <style>
+        :root {
+            --door-color: #ff4d6d;
+            --bg-color: #fff0f3;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .instruction {
+            position: absolute;
+            top: 10%;
+            text-align: center;
+            width: 100%;
+            color: #c9184a;
+            font-weight: bold;
+            font-size: clamp(1rem, 4vw, 1.5rem); /* Responsive font */
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .door-container {
+            position: relative;
+            width: 90vw;
+            max-width: 400px;
+            height: 70vh;
+            perspective: 1500px;
+            cursor: pointer;
+        }
+
+        .door {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background-color: var(--door-color);
+            border: 2px solid #fff;
+            transition: transform 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            z-index: 2;
+            will-change: transform; /* Boosts mobile smoothness */
+        }
+
+        .door.left { left: 0; transform-origin: left; border-radius: 10px 0 0 10px; }
+        .door.right { right: 0; transform-origin: right; border-radius: 0 10px 10px 0; }
+
+        .door::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffd700;
+            border-radius: 50%;
+            top: 50%;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        .left::after { right: 10px; }
+        .right::after { left: 10px; }
+
+        .content-behind {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .btn-enter {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: var(--door-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .open .left { transform: rotateY(-130deg); }
+        .open .right { transform: rotateY(130deg); }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">Tap the doors to reveal a surprise...</div>
+
+    <div class="door-container" id="doorGroup" onclick="this.classList.toggle('open')">
+        <div class="content-behind">
+            <h2 style="color: #ff4d6d;">Ready?</h2>
+            <a href="page2.html" class="btn-enter" onclick="event.stopPropagation()">Let's Start!</a>
+        </div>
+        <div class="door left"></div>
+        <div class="door right"></div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Wish</title>
+    <style>
+        :root {
+            --neon-color: #ff0055;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            background: #050505;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            /* Prevents the page from bouncing while she moves her finger */
+            touch-action: none; 
+        }
+
+        .instruction {
+            color: #444;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .neon-text {
+            font-size: clamp(2rem, 10vw, 3.5rem);
+            color: #1a1a1a;
+            text-align: center;
+            text-transform: uppercase;
+            line-height: 1.2;
+            transition: color 0.3s, text-shadow 0.3s, transform 0.3s;
+            position: relative;
+            z-index: 2;
+            user-select: none;
+        }
+
+        /* This class is triggered by JS on mobile "hover" */
+        .neon-text.illuminate {
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-color), 
+                         0 0 20px var(--neon-color), 
+                         0 0 40px var(--neon-color), 
+                         0 0 80px var(--neon-color);
+            transform: scale(1.05);
+        }
+
+        .cursor-light {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,0,85,0.2) 0%, rgba(255,0,85,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            will-change: left, top;
+        }
+
+        .btn-next {
+            margin-top: 60px;
+            padding: 15px 40px;
+            border: 1px solid var(--neon-color);
+            color: var(--neon-color);
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-family: sans-serif;
+            font-weight: bold;
+            transition: 0.4s;
+            z-index: 10;
+        }
+
+        .btn-next:active {
+            background: var(--neon-color);
+            color: white;
+            box-shadow: 0 0 20px var(--neon-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-light" id="light"></div>
+
+    <div class="instruction">Move your finger to reveal</div>
+
+    <div class="neon-text" id="wishText">
+        HAPPY<br>BIRTHDAY<br>JUNE 07
+    </div>
+
+    <a href="page8.html" class="btn-next">KEEP GOING →</a>
+
+    <script>
+        const light = document.getElementById('light');
+        const wishText = document.getElementById('wishText');
+
+        function moveHandler(e) {
+            // Get coordinates
+            const x = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            const y = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+
+            // Move the spotlight
+            light.style.left = x + 'px';
+            light.style.top = y + 'px';
+
+            // Check if spotlight is over the text
+            const rect = wishText.getBoundingClientRect();
+            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                wishText.classList.add('illuminate');
+            } else {
+                wishText.classList.remove('illuminate');
+            }
+        }
+
+        window.addEventListener('mousemove', moveHandler);
+        window.addEventListener('touchmove', (e) => {
+            // Prevent scrolling while revealing
+            moveHandler(e);
+        }, { passive: false });
+    </script>
+</body>
+</html>

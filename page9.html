@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scratch for a Surprise</title>
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --text-gold: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            color: white;
+            user-select: none;
+            /* Prevents the phone from scrolling while scratching */
+            touch-action: none;
+        }
+
+        .instruction {
+            margin-bottom: 20px;
+            font-size: clamp(1rem, 5vw, 1.3rem);
+            color: var(--text-gold);
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .scratch-container {
+            position: relative;
+            /* Responsive sizing for smaller phones */
+            width: 300px; 
+            height: 450px;
+            border: 4px solid var(--text-gold);
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .revealed-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 20px;
+            color: #222;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .revealed-content h2 {
+            font-size: 1.6rem;
+            color: #d63384;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+
+        .rewards-list {
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        .rewards-list span {
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        .grand-prize {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #222;
+            background: #fff0f3;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ffccd5;
+            margin: 5px 0;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .btn-next {
+            margin-top: 25px;
+            padding: 15px 40px;
+            background: var(--text-gold);
+            color: #000;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .show-btn {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">Scratch to reveal your Rewards! 🎫</div>
+
+    <div class="scratch-container">
+        <div class="revealed-content">
+            <h2>Lucky Winner!</h2>
+            <div class="rewards-list">
+                • <span>Unlimited</span> talks<br>
+                • <span>Lifetime</span> of good jokes<br>
+                • <span>VIP access</span> to my heart<br>
+                • <span>1x</span> All-day pampering<br>
+                • <span>Infinity</span> love
+            </div>
+            <div class="grand-prize">GRAND PRIZE:<br>A Year of Pure Happiness!</div>
+            <p style="font-size: 0.7rem; color: #999; margin-top: 10px;">Non-transferable. Valid forever.</p>
+        </div>
+
+        <canvas id="scratchLayer"></canvas>
+    </div>
+
+    <a href="page10.html" class="btn-next" id="nextBtn">The Final Chapter →</a>
+
+    <script>
+        const canvas = document.getElementById('scratchLayer');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        
+        // Set canvas to match the container display size
+        canvas.width = 300;
+        canvas.height = 450;
+
+        // Cover with Gold
+        ctx.fillStyle = '#d4af37'; 
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Add Texture Text
+        ctx.fillStyle = '#b8860b';
+        ctx.font = 'bold 22px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCRATCH TO WIN', 150, 210);
+        ctx.font = '14px Arial';
+        ctx.fillText('✨ Use your magic touch ✨', 150, 240);
+
+        let isDrawing = false;
+
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function scratch(e) {
+            if (!isDrawing) return;
+            e.preventDefault(); // Extra layer of protection for mobile scroll
+
+            const { x, y } = getCoords(e);
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            // Larger arc for mobile thumbs (35 -> 40)
+            ctx.arc(x, y, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Optimization: Only check completion every few frames
+            if (Math.random() > 0.9) checkScratch();
+        }
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            scratch(e); // Allow instant scratch on tap
+        });
+        
+        window.addEventListener('mouseup', () => { isDrawing = false; checkScratch(); });
+        window.addEventListener('touchend', () => { isDrawing = false; checkScratch(); });
+        
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchmove', scratch);
+
+        function checkScratch() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let cleared = 0;
+            // Iterate through alpha channel
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] === 0) cleared++;
+            }
+            // If 40% is cleared, show button
+            if (cleared > (canvas.width * canvas.height) * 0.40) {
+                document.getElementById('nextBtn').classList.add('show-btn');
+            }
+        }
+    </script>
+</body>
+</html>

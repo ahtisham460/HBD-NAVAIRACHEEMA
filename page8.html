@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Your Personal Galaxy</title>
+    <style>
+        :root {
+            --space-bg: #050505;
+            --star-gold: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh; /* Mobile browser height fix */
+            background-color: var(--space-bg);
+            overflow: hidden;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            /* Prevents pulling to refresh or accidental scrolling */
+            touch-action: none; 
+        }
+
+        .instructions {
+            position: absolute;
+            top: 10%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: clamp(1.2rem, 6vw, 1.8rem);
+            letter-spacing: 2px;
+            color: var(--star-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            margin-bottom: 8px;
+        }
+
+        p {
+            opacity: 0.6;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px white;
+            animation: twinkle 2s infinite ease-in-out;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        .wish-label {
+            position: absolute;
+            font-size: 0.8rem;
+            color: var(--star-gold);
+            white-space: nowrap;
+            pointer-events: none;
+            font-weight: bold;
+            z-index: 5;
+            /* Anchored to touch point, moving up */
+            animation: floatUp 3.5s forwards cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); box-shadow: 0 0 15px 4px var(--star-gold); }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translate(-50%, 0); }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -80px); }
+        }
+
+        .btn-next {
+            position: absolute;
+            bottom: 50px;
+            padding: 15px 40px;
+            border: 2px solid var(--star-gold);
+            background: transparent;
+            color: var(--star-gold);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: none; /* Shows after 5 taps */
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-next:active {
+            background: var(--star-gold);
+            color: black;
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body id="galaxy">
+
+    <div class="instructions">
+        <h1>THE GALAXY OF YOU</h1>
+        <p>Tap anywhere to make a wish...</p>
+    </div>
+
+    <a href="page9.html" class="btn-next" id="nextBtn">Continue →</a>
+
+    <script>
+        const wishes = [
+            "Endless Joy ✨", "Big Dreams ☁️", "True Love ❤️", "Success 🏆", 
+            "Health 🌿", "Adventure ✈️", "Laughter 😂", "Bright Future ☀️",
+            "Magic 🪄", "Peace 🕊️", "Kindness 🤝", "New Journeys 🗺️"
+        ];
+        
+        let starsCreated = 0;
+        const body = document.getElementById('galaxy');
+
+        function createStar(e) {
+            // Support for both mouse and touch
+            const x = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            const y = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+
+            if (!x || !y) return;
+
+            // 1. Visual Star
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = x + 'px';
+            star.style.top = y + 'px';
+            star.style.backgroundColor = (Math.random() > 0.5) ? '#ffd700' : '#ffffff';
+            document.body.appendChild(star);
+
+            // 2. Floating Wish Label
+            const label = document.createElement('div');
+            label.className = 'wish-label';
+            label.style.left = x + 'px';
+            label.style.top = y + 'px';
+            label.innerText = wishes[Math.floor(Math.random() * wishes.length)];
+            document.body.appendChild(label);
+
+            starsCreated++;
+
+            // Show next button after 5 taps
+            if (starsCreated >= 5) {
+                document.getElementById('nextBtn').style.display = 'block';
+            }
+
+            // Cleanup stars/labels to keep mobile memory clean
+            setTimeout(() => {
+                label.remove();
+            }, 3500);
+        }
+
+        // Event listeners for Phone and Laptop
+        body.addEventListener('mousedown', createStar);
+        body.addEventListener('touchstart', (e) => {
+            // Prevent double triggers on some mobile browsers
+            createStar(e);
+        }, { passive: true });
+    </script>
+</body>
+</html>

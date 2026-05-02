@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Forever</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #fff0f3;
+            --main-pink: #ff4d6d;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #ffffff 0%, #fff0f3 100%);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Floating Hearts Background */
+        .heart-bg {
+            position: absolute;
+            color: var(--main-pink);
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp var(--duration) linear forwards;
+            will-change: transform, opacity;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 10vw, 3.5rem);
+            color: var(--main-pink);
+            margin: 0;
+            text-shadow: 2px 2px 10px rgba(255, 77, 109, 0.2);
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .final-message {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            color: #555;
+            margin-top: 20px;
+            line-height: 1.6;
+            animation: fadeInUp 1.5s ease 0.5s both;
+            padding: 0 10px;
+        }
+
+        .controls {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column; /* Stacked for easier mobile tapping */
+            gap: 15px;
+            align-items: center;
+            animation: fadeIn 2s ease 1s both;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            width: 80%; /* Wider tap targets on mobile */
+            max-width: 250px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-family: sans-serif;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-love {
+            background: var(--main-pink);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+        }
+
+        .btn-restart {
+            background: white;
+            color: var(--main-pink);
+            border: 2px solid var(--main-pink);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.3; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Desktop specific adjustment */
+        @media (min-width: 600px) {
+            .controls { flex-direction: row; justify-content: center; }
+            .btn { width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Happy Birthday, June 07!</h1>
+        <p class="final-message">
+            I hope this small digital journey brought a smile to your face today. 
+            You deserve all the magic in the world, not just today, but every single day.
+            Thank you for being the most incredible person I know.
+        </p>
+
+        <div class="controls">
+            <button class="btn btn-love" onclick="finalCelebrate()">I Love You ❤️</button>
+            <a href="index.html" class="btn btn-restart">Watch Again ↺</a>
+        </div>
+    </div>
+
+    <script>
+        // Optimization: Create fewer hearts on mobile
+        const heartInterval = window.innerWidth < 600 ? 600 : 300;
+
+        function createHearts() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-bg';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            const duration = (Math.random() * 3 + 4);
+            heart.style.setProperty('--duration', duration + 's');
+            document.body.appendChild(heart);
+
+            // Cleanup
+            setTimeout(() => heart.remove(), duration * 1000);
+        }
+
+        setInterval(createHearts, heartInterval);
+
+        function finalCelebrate() {
+            // Haptic feedback for mobile
+            if (navigator.vibrate) navigator.vibrate(100);
+
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 40 * (timeLeft / duration);
+                
+                // Optimized for mobile screen positions
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.4), y: Math.random() - 0.2 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.6, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+                }));
+            }, 300);
+        }
+    </script>
+</body>
+</html>

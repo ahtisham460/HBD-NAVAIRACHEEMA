@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Your Gallery</title>
+    <style>
+        :root {
+            /* Smaller radius for mobile (160px), larger for desktop (250px) */
+            --radius: clamp(160px, 40vw, 250px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            color: white;
+        }
+
+        .instruction {
+            margin-bottom: 30px;
+            font-style: italic;
+            opacity: 0.6;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        /* The container that creates the 3D space */
+        .container {
+            perspective: 1000px;
+            width: 150px; /* Thinner for mobile */
+            height: 200px;
+            position: relative;
+            will-change: transform;
+        }
+
+        .carousel {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            /* Using hardware acceleration for smoother spin */
+            animation: spin 15s infinite linear;
+            will-change: transform;
+        }
+
+        /* Pause animation on touch/hover so she can see a photo clearly */
+        .carousel:hover, .carousel:active {
+            animation-play-state: paused;
+        }
+
+        .item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            background: #111;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: visible;
+        }
+
+        .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Responsive 3D Positioning */
+        .item:nth-child(1) { transform: rotateY(0deg) translateZ(var(--radius)); }
+        .item:nth-child(2) { transform: rotateY(60deg) translateZ(var(--radius)); }
+        .item:nth-child(3) { transform: rotateY(120deg) translateZ(var(--radius)); }
+        .item:nth-child(4) { transform: rotateY(180deg) translateZ(var(--radius)); }
+        .item:nth-child(5) { transform: rotateY(240deg) translateZ(var(--radius)); }
+        .item:nth-child(6) { transform: rotateY(300deg) translateZ(var(--radius)); }
+
+        @keyframes spin {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .btn-next {
+            margin-top: 80px;
+            padding: 14px 40px;
+            background: white;
+            color: black;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-family: sans-serif;
+            font-size: 0.9rem;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(255,255,255,0.2);
+            transition: transform 0.2s;
+        }
+
+        .btn-next:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">A gallery of perfection...<br>(Tap to pause)</div>
+
+    <div class="container">
+        <div class="carousel">
+            <div class="item"><img src="photo1.jpg"></div>
+            <div class="item"><img src="photo2.jpg"></div>
+            <div class="item"><img src="photo3.jpg"></div>
+            <div class="item"><img src="photo1.jpg"></div>
+            <div class="item"><img src="photo2.jpg"></div>
+            <div class="item"><img src="photo3.jpg"></div>
+        </div>
+    </div>
+
+    <a href="page7.html" class="btn-next">Next Chapter →</a>
+
+    <script>
+        // Smooth out the animation if it jumps on mobile tab-switching
+        document.addEventListener('visibilitychange', function() {
+            const carousel = document.querySelector('.carousel');
+            if (document.hidden) {
+                carousel.style.animationPlayState = 'paused';
+            } else {
+                carousel.style.animationPlayState = 'running';
+            }
+        });
+    </script>
+
+</body>
+</html>
